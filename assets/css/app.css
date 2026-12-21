@@ -1,0 +1,65 @@
+/* ===== Brand: change these for each company ===== */
+:root {
+  --brand: #10367C;        /* buttons, prices, header */
+  --brand-dark: #0B2559;
+  --accent: #F6BE1A;       /* header underline */
+}
+
+/* ===== Layout (rarely needs editing) ===== */
+:root {
+  --ink: #16202e; --body: #3a4658; --muted: #6b778a;
+  --line: #dfe5ee; --bg: #fff; --bg-alt: #f4f7fb;
+  --radius: 14px; --shadow: 0 6px 20px rgba(16,32,60,.08);
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; font: 16px/1.5 var(--font); color: var(--body); background: var(--bg); }
+.site-header { background: var(--brand); border-bottom: 4px solid var(--accent); padding: .9rem 1rem; text-align: center; }
+.site-header img { height: 44px; width: auto; display: block; margin: 0 auto; }
+.site-header .name { color: #fff; font-weight: 800; font-size: 1.25rem; letter-spacing: .02em; }
+main { max-width: 640px; margin: 0 auto; padding: 2rem 1rem 3rem; text-align: center; }
+h1 { margin: 0 0 .5rem; color: var(--ink); font-size: 1.7rem; line-height: 1.2; }
+.lead { margin: 0 auto; max-width: 46ch; color: var(--muted); }
+footer { text-align: center; padding: 1.5rem 1rem; color: var(--muted); font-size: .85rem; border-top: 1px solid var(--line); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  padding: 1rem 1.9rem; border-radius: 999px; border: 2px solid transparent;
+  font: 700 1.03rem var(--font); cursor: pointer;
+}
+.btn-primary { background: var(--brand); color: #fff; }
+.btn-primary:hover { background: var(--brand-dark); }
+.btn-ghost { background: transparent; color: var(--brand); border-color: var(--line); }
+.btn-ghost:hover { background: var(--bg-alt); border-color: var(--brand); }
+.btn .ico { width: 20px; height: 20px; }
+
+/* ===== Scanner (copied from the TSW site) ===== */
+.scan-panel { margin-top: 2rem; padding: 2rem; background: var(--bg-alt); border: 1px solid var(--line); border-radius: 20px; text-align: left; }
+.scan-reader { width: 100%; max-width: 420px; margin: 0 auto 1.5rem; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); }
+.scan-reader video { display: block; width: 100%; height: auto; }
+.scan-actions { display: flex; justify-content: center; gap: .9rem; flex-wrap: wrap; }
+.scan-status { margin: 1rem 0 0; text-align: center; font-size: .92rem; color: var(--muted); min-height: 1.3em; }
+.scan-manual { margin-top: 1.75rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.scan-manual label { display: block; font-size: .88rem; font-weight: 600; margin-bottom: .55rem; }
+.scan-manual-row { display: flex; gap: .7rem; }
+.scan-manual-row input { flex: 1 1 auto; min-width: 0; padding: .78rem 1rem; border-radius: 999px; border: 2px solid var(--line); font: .95rem var(--font); color: var(--ink); }
+.scan-manual-row input:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.scan-result:empty { display: none; }
+.scan-card { margin-top: 1.75rem; display: flex; gap: 1.25rem; align-items: center; padding: 1.25rem; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.scan-card img, .scan-card-noimg { width: 110px; height: 110px; flex: none; border-radius: 10px; object-fit: cover; background: var(--bg-alt); }
+.scan-card-noimg { display: grid; place-items: center; font-size: .78rem; color: var(--muted); text-align: center; }
+.scan-card-code { margin: 0 0 .2rem; font-size: .78rem; font-weight: 700; letter-spacing: .06em; color: var(--muted); text-transform: uppercase; }
+.scan-card-body h3 { margin: 0 0 .6rem; font-size: 1.08rem; color: var(--ink); }
+.scan-card-prices { display: flex; gap: 1.75rem; }
+.scan-card-prices span { display: block; font-size: .76rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.scan-card-prices strong { font-size: 1.15rem; color: var(--brand); }
+.scan-card-empty { text-align: center; padding: 1.5rem 1rem; }
+.scan-card-empty p { margin: 0 0 .4rem; }
+
+@media (max-width: 560px) {
+  .scan-panel { padding: 1.3rem; }
+  .scan-card { flex-direction: column; text-align: center; }
+  .scan-manual-row { flex-direction: column; }
+  .scan-card-prices { justify-content: center; }
+}

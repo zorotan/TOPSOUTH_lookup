@@ -1,0 +1,4 @@
+Item Listing*.xlsx
+~$*.xlsx
+*.xlsx
+__pycache__/

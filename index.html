@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Price Check | YOUR COMPANY NAME</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="assets/css/app.css">
+<script>
+  /* ===== Edit per company ===== */
+  window.LOOKUP_CONFIG = {
+    currency: 'RM',          // e.g. 'RM', '$', 'S$'
+    price1Label: 'Price 1',  // e.g. 'Retail'
+    price2Label: 'Price 2'   // e.g. 'Wholesale'
+  };
+</script>
+</head>
+<body>
+
+<header class="site-header">
+  <!-- Logo: drop logo.png into assets/ and swap the span for:
+       <img src="assets/logo.png" alt="YOUR COMPANY NAME"> -->
+  <span class="name">YOUR COMPANY NAME</span>
+</header>
+
+<main>
+  <h1>Scan a Barcode or QR Code</h1>
+  <p class="lead">Point your camera at the barcode or QR code on any product to see its photo and price.</p>
+
+  <div class="scan-panel">
+    <div id="reader" class="scan-reader" hidden><video id="scanVideo" playsinline muted></video></div>
+
+    <div class="scan-actions">
+      <button type="button" id="scanStartBtn" class="btn btn-primary">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2M20 7V5a1 1 0 0 0-1-1h-2M4 17v2a1 1 0 0 0 1 1h2M20 17v2a1 1 0 0 1-1 1h-2M3 12h18"/></svg>
+        Start Scanning
+      </button>
+      <button type="button" id="scanStopBtn" class="btn btn-ghost" hidden>Stop Scanning</button>
+    </div>
+
+    <p class="scan-status" id="scanStatus" role="status" aria-live="polite"></p>
+
+    <form id="manualForm" class="scan-manual">
+      <label for="manualInput">Or type the code printed under the barcode</label>
+      <div class="scan-manual-row">
+        <input type="text" id="manualInput" placeholder="Item code" autocomplete="off">
+        <button type="submit" class="btn btn-ghost">Look Up</button>
+      </div>
+    </form>
+
+    <div id="scanResult" class="scan-result" aria-live="polite"></div>
+  </div>
+</main>
+
+<footer>&copy; YOUR COMPANY NAME</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/zxing-wasm@2.2.4/dist/iife/reader/index.js"></script>
+<script src="assets/js/scan.js"></script>
+</body>
+</html>
