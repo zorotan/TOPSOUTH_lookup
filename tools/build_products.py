@@ -31,8 +31,9 @@ DATA_PATH = ROOT / "assets" / "data" / "products.json"
 MAX_DIMENSION = 360
 JPEG_QUALITY = 75
 
-# Any single token with a digit (no spaces). Section titles / totals rows are skipped.
-ITEM_CODE_RE = re.compile(r"^(?=.*\d)[A-Za-z0-9][A-Za-z0-9\-_./]*$")
+# Item codes may be free text (e.g. "AD A8", "20-PIECE TOOL SET"). Every non-empty
+# first-column value under the header row is an item, until the report footer.
+FOOTER_PREFIXES = ("Report Criteria", "End of Report")
 
 NS = {
     "xdr": "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing",
@@ -81,6 +82,8 @@ def read_items(ws) -> list[dict]:
     for _, vals in rows:
         if vals and vals[0] == "Item Code":
             cols = {v.strip(): i for i, v in enumerate(vals) if isinstance(v, str)}
+            if "Price1" not in cols and "Price" in cols:
+                cols["Price1"] = cols.pop("Price")
             break
     if not cols:
         raise SystemExit("Header row ('Item Code' ...) not found in the sheet.")
@@ -89,27 +92,25 @@ def read_items(ws) -> list[dict]:
     num_fields = [n for n in ("Price1", "Price2", "Barcode") if n in cols]
 
     blocks: list[dict] = []
-    skipped: list[str] = []
     current = None
+    started = False
     for row_no, vals in rows:
         first = vals[0] if vals else None
+        if not started:
+            started = first == "Item Code"
+            continue
         if first not in (None, ""):
             code = str(first).strip()
-            if ITEM_CODE_RE.match(code):
-                current = {"itemCode": code, "row": row_no, "cells": []}
-                blocks.append(current)
-            else:
-                current = None
-                if code != "Item Code":
-                    skipped.append(code)
+            if code.startswith(FOOTER_PREFIXES):
+                break
+            current = {"itemCode": code, "row": row_no, "cells": []}
+            blocks.append(current)
         if current is None:
             continue
         for i, v in enumerate(vals):
             if i > 0 and v not in (None, ""):
                 current["cells"].append((i, v))
 
-    if skipped:
-        print(f"Skipped {len(skipped)} first-column values that don't look like item codes, e.g. {skipped[:5]}")
     if not blocks:
         raise SystemExit("No item codes found under the 'Item Code' header.")
     items = []
@@ -134,18 +135,37 @@ def read_items(ws) -> list[dict]:
     return items
 
 
+_used_names: set[str] = set()
+
+
+def safe_name(item_code: str) -> str:
+    base = re.sub(r"[^A-Za-z0-9._-]+", "_", item_code).strip("_") or "item"
+    name, n = base, 2
+    while name.lower() in _used_names:  # different codes can collapse to one filename
+        name, n = f"{base}-{n}", n + 1
+    _used_names.add(name.lower())
+    return name
+
+
 def save_photo(item_code: str, raw_bytes: bytes) -> str | None:
     try:
         img = Image.open(__import__("io").BytesIO(raw_bytes))
+        if img.mode in ("RGBA", "LA", "P"):
+            img = img.convert("RGBA")
+            if img.getchannel("A").getextrema()[1] < 16:
+                return None  # fully transparent = the POS's "no photo" placeholder
+            bg = Image.new("RGBA", img.size, "white")
+            img = Image.alpha_composite(bg, img)
         img = img.convert("RGB")
     except Exception as exc:
         print(f"  ! could not decode image for {item_code}: {exc}")
         return None
 
     img.thumbnail((MAX_DIMENSION, MAX_DIMENSION), Image.LANCZOS)
-    out_path = PRODUCTS_DIR / f"{item_code}.jpg"
+    name = safe_name(item_code)
+    out_path = PRODUCTS_DIR / f"{name}.jpg"
     img.save(out_path, "JPEG", quality=JPEG_QUALITY, optimize=True)
-    return f"assets/products/{item_code}.jpg"
+    return f"assets/products/{name}.jpg"
 
 
 def main(xlsx_path: str) -> None:

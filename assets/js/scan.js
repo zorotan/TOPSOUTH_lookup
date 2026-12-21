@@ -75,7 +75,7 @@
       '<h3>' + escapeHtml(item.description) + '</h3>' +
       '<div class="scan-card-prices">' +
       '<div><span>' + escapeHtml(CFG.price1Label) + '</span><strong>' + money(item.price1) + '</strong></div>' +
-      '<div><span>' + escapeHtml(CFG.price2Label) + '</span><strong>' + money(item.price2) + '</strong></div>' +
+      (CFG.price2Label ? '<div><span>' + escapeHtml(CFG.price2Label) + '</span><strong>' + money(item.price2) + '</strong></div>' : '') +
       '</div>' +
       '</div>' +
       '</div>';
