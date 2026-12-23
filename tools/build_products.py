@@ -84,6 +84,8 @@ def read_items(ws) -> list[dict]:
             cols = {v.strip(): i for i, v in enumerate(vals) if isinstance(v, str)}
             if "Price1" not in cols and "Price" in cols:
                 cols["Price1"] = cols.pop("Price")
+            if "Price2" not in cols and "Retail Price" in cols:
+                cols["Price2"] = cols.pop("Retail Price")
             break
     if not cols:
         raise SystemExit("Header row ('Item Code' ...) not found in the sheet.")
@@ -127,7 +129,7 @@ def read_items(ws) -> list[dict]:
             elif field == "Barcode":
                 rec["barcode"] = str(int(v)) if isinstance(v, float) and v.is_integer() else str(v)
             elif field in ("Price1", "Price2"):
-                rec[field.lower()] = float(v)
+                rec[field.lower()] = float(v) or None  # 0 means "not set" in the POS
         if rec["description"] is None:
             continue
         end_row = blocks[n + 1]["row"] if n + 1 < len(blocks) else float("inf")
